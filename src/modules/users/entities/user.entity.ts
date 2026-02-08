@@ -1,6 +1,6 @@
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('users')
 export class User {
