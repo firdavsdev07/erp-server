@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
@@ -15,9 +15,13 @@ export class UsersService {
     return this.repo.find();
   }
 
-  create(date: CreateUserDto) {
-    const user = this.repo.create(date);
-    return this.repo.save(date);
+  async create(data: CreateUserDto) {
+    const existing = await this.repo.findOne({ where: { login: data.login } });
+    if (existing) {
+      throw new ConflictException('Login already exists');
+    }
+    const user = this.repo.create(data);
+    return this.repo.save(user);
   }
 
   delete(id: string) {

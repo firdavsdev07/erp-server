@@ -1,3 +1,4 @@
+import { Exclude } from 'class-transformer';
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
@@ -22,6 +23,7 @@ export class User {
   @Column({ unique: true })
   login: string;
 
+  @Exclude()
   @Column()
   password: string;
 
