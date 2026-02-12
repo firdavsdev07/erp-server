@@ -17,11 +17,11 @@ export class UsersController {
   @Post()
   @ApiCreatedResponse({ type: UserResponseDto })
   create(@Body() body: CreateUserDto) {
-    return this.service.create(body);
+    return this.service.userCreate(body);
   }
 
   @Delete(':id')
   delete(@Param('id') id: string) {
-    return this.service.delete(id);
+    return this.service.userDelete(id);
   }
 }

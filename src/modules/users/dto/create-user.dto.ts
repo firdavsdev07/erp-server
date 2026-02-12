@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsString, IsEmail, IsDateString, IsOptional, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEnum,
+  IsString,
+  IsEmail,
+  IsDateString,
+  IsOptional,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
 

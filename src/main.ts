@@ -19,9 +19,11 @@ async function bootstrap() {
   app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
 
   const config = new DocumentBuilder()
-    .setTitle('Users API')
-    .setDescription('Users documentation')
-    .setVersion('1.0')
+    .setTitle('ERP System API')
+    .setDescription(
+      'API documentation for ERP management system - Users, Groups, Tasks, Lessons, and Submissions',
+    )
+    .setVersion('1.0.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);

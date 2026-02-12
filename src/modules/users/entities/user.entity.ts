@@ -1,6 +1,7 @@
 import { Exclude } from 'class-transformer';
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
+import { Group } from 'src/modules/groups/entities/group.entity';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('users')
@@ -32,4 +33,7 @@ export class User {
 
   @Column({ type: 'enum', enum: Gender })
   gender: Gender;
+
+  @OneToMany(() => Group, (group) => group.user, { lazy: true })
+  group: Group[];
 }

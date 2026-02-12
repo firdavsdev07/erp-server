@@ -15,7 +15,7 @@ export class UsersService {
     return this.repo.find();
   }
 
-  async create(data: CreateUserDto) {
+  async userCreate(data: CreateUserDto) {
     const existing = await this.repo.findOne({ where: { login: data.login } });
     if (existing) {
       throw new ConflictException('Login already exists');
@@ -24,7 +24,7 @@ export class UsersService {
     return this.repo.save(user);
   }
 
-  delete(id: string) {
+  userDelete(id: string) {
     return this.repo.delete(id);
   }
 }
