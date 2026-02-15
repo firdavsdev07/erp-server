@@ -6,16 +6,22 @@ import {
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
+  RelationId,
 } from 'typeorm';
 
-@Entity('group')
+@Entity('groups')
 export class Group {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => User, (user) => user.group, { lazy: true })
-  @JoinColumn({ name: 'teacherID' })
-  user: User;
+  @ManyToOne(() => User, (user) => user.groups, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'teacherId' })
+  teacher: User;
+
+  @RelationId((group: Group) => group.teacher)
+  teacherId: string;
 
   @Column({ type: 'varchar', length: 128 })
   title: string;
@@ -24,5 +30,5 @@ export class Group {
   startDate: Date;
 
   @Column({ type: 'enum', enum: GroupStatus })
-  groupStatus: GroupStatus;
+  status: GroupStatus;
 }

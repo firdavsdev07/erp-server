@@ -1,26 +1,50 @@
-import { Injectable } from '@nestjs/common';
-import { CreateStudentsGroupDto } from './dto/create-students_group.dto';
-import { UpdateStudentsGroupDto } from './dto/update-students_group.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CreateStudentGroupDto } from './dto/create-students_group.dto';
+import { StudentsGroup } from './entities/students_group.entity';
 
 @Injectable()
 export class StudentsGroupsService {
-  create(createStudentsGroupDto: CreateStudentsGroupDto) {
-    return 'This action adds a new studentsGroup';
+  constructor(
+    @InjectRepository(StudentsGroup)
+    private repo: Repository<StudentsGroup>,
+  ) {}
+
+  async create(dto: CreateStudentGroupDto) {
+    const entity = this.repo.create({
+      student: { id: dto.studentId },
+      group: { id: dto.groupId },
+      joinedDate: dto.joinedDate,
+    });
+
+    return this.repo.save(entity);
   }
 
+  // Barcha yozuvlar
   findAll() {
-    return `This action returns all studentsGroups`;
+    return this.repo.find({
+      relations: { student: true, group: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} studentsGroup`;
+  // Bitta yozuv
+  async findOne(id: string) {
+    const record = await this.repo.findOne({
+      where: { id },
+      relations: { student: true, group: true },
+    });
+
+    if (!record) throw new NotFoundException('Record not found');
+
+    return record;
   }
 
-  update(id: number, updateStudentsGroupDto: UpdateStudentsGroupDto) {
-    return `This action updates a #${id} studentsGroup`;
-  }
+  async deactivate(id: string) {
+    const record = await this.repo.findOneBy({ id });
+    if (!record) throw new NotFoundException('Record not found');
 
-  remove(id: number) {
-    return `This action removes a #${id} studentsGroup`;
+    record.isActive = false;
+    return this.repo.save(record);
   }
 }

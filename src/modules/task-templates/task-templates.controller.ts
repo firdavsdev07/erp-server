@@ -2,33 +2,35 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { TaskTemplatesService } from './task-templates.service';
 import { CreateTaskTemplateDto } from './dto/create-task-template.dto';
 import { UpdateTaskTemplateDto } from './dto/update-task-template.dto';
+import { ApiTags } from '@nestjs/swagger';
 
+@ApiTags('task-templates')
 @Controller('task-templates')
 export class TaskTemplatesController {
-  constructor(private readonly taskTemplatesService: TaskTemplatesService) {}
+  constructor(private readonly service: TaskTemplatesService) { }
 
   @Post()
-  create(@Body() createTaskTemplateDto: CreateTaskTemplateDto) {
-    return this.taskTemplatesService.create(createTaskTemplateDto);
+  create(@Body() dto: CreateTaskTemplateDto) {
+    return this.service.create(dto);
   }
 
   @Get()
   findAll() {
-    return this.taskTemplatesService.findAll();
+    return this.service.findAll();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.taskTemplatesService.findOne(+id);
+    return this.service.findOne(id);
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateTaskTemplateDto: UpdateTaskTemplateDto) {
-    return this.taskTemplatesService.update(+id, updateTaskTemplateDto);
+  update(@Param('id') id: string, @Body() dto: UpdateTaskTemplateDto) {
+    return this.service.update(id, dto);
   }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
-    return this.taskTemplatesService.remove(+id);
+    return this.service.remove(id);
   }
 }

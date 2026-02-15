@@ -1,26 +1,46 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Lesson } from './entities/lesson.entity';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
 
 @Injectable()
 export class LessonsService {
-  create(createLessonDto: CreateLessonDto) {
-    return 'This action adds a new lesson';
+  constructor(
+    @InjectRepository(Lesson)
+    private repo: Repository<Lesson>,
+  ) { }
+
+  async create(dto: CreateLessonDto) {
+    const entity = this.repo.create({
+      group: { id: dto.groupId },
+      title: dto.title,
+      startDate: dto.startDate,
+    });
+    return this.repo.save(entity);
   }
 
   findAll() {
-    return `This action returns all lessons`;
+    return this.repo.find({ relations: { group: true } });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} lesson`;
+  async findOne(id: string) {
+    const lesson = await this.repo.findOne({
+      where: { id },
+      relations: { group: true },
+    });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    return lesson;
   }
 
-  update(id: number, updateLessonDto: UpdateLessonDto) {
-    return `This action updates a #${id} lesson`;
+  async update(id: string, dto: UpdateLessonDto) {
+    const lesson = await this.repo.preload({ id, ...dto });
+    if (!lesson) throw new NotFoundException('Lesson not found');
+    return this.repo.save(lesson);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} lesson`;
+  async remove(id: string) {
+    return this.repo.delete(id);
   }
 }

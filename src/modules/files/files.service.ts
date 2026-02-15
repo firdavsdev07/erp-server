@@ -1,26 +1,43 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { FileEntity } from './entities/file.entity';
 import { CreateFileDto } from './dto/create-file.dto';
-import { UpdateFileDto } from './dto/update-file.dto';
 
 @Injectable()
 export class FilesService {
-  create(createFileDto: CreateFileDto) {
-    return 'This action adds a new file';
+  constructor(
+    @InjectRepository(FileEntity)
+    private repo: Repository<FileEntity>,
+  ) { }
+
+  async create(dto: CreateFileDto) {
+    const entity = this.repo.create({
+      student: { id: dto.studentId },
+      lesson: { id: dto.lessonId },
+      submission: { id: dto.submissionId },
+      path: dto.path,
+      size: dto.size,
+    });
+    return this.repo.save(entity);
   }
 
   findAll() {
-    return `This action returns all files`;
+    return this.repo.find({
+      relations: { student: true, lesson: true, submission: true },
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} file`;
+  async findOne(id: string) {
+    const file = await this.repo.findOne({
+      where: { id },
+      relations: { student: true, lesson: true, submission: true },
+    });
+    if (!file) throw new NotFoundException('File not found');
+    return file;
   }
 
-  update(id: number, updateFileDto: UpdateFileDto) {
-    return `This action updates a #${id} file`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} file`;
+  async remove(id: string) {
+    return this.repo.delete(id);
   }
 }

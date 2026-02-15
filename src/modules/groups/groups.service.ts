@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateGroupDto } from './dto/create-group.dto';
 import { UpdateGroupDto } from './dto/update-group.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -7,37 +7,51 @@ import { Repository } from 'typeorm';
 
 @Injectable()
 export class GroupsService {
-  constructor(@InjectRepository(Group) private repo: Repository<Group>) {}
+  constructor(@InjectRepository(Group) private repo: Repository<Group>) { }
 
-  //all group
-  findAllGroup() {
-    return this.repo.find();
+  async findAllGroup() {
+    return this.repo.find({ relations: { teacher: true } });
   }
-  // get one group
-  findOneGroup(id: string) {
-    return this.repo.findOneBy({ id: id });
+
+  async findOneGroup(id: string) {
+    const group = await this.repo.findOne({
+      where: { id },
+      relations: { teacher: true },
+    });
+    if (!group) throw new NotFoundException('Group not found');
+    return group;
   }
-  //create group
+
   async groupCreate(data: CreateGroupDto) {
     const existingGroup = await this.repo.findOne({
       where: { title: data.title },
     });
-    //check
     if (existingGroup) {
-      throw new ConflictException('Login already exists');
+      throw new ConflictException('Group title already exists');
     }
 
     const newGroup = this.repo.create({
       ...data,
-      user: { id: data.teacherId } as any,
+      teacher: { id: data.teacherId } as any,
     });
-    const group = await this.repo.save(newGroup);
-
-    return group;
+    return this.repo.save(newGroup);
   }
 
-  //delete group
-  groupDelete(id: string) {
+  async groupUpdate(id: string, data: UpdateGroupDto) {
+    if (data.title) {
+      const existing = await this.repo.findOne({
+        where: { title: data.title },
+      });
+      if (existing && existing.id !== id) {
+        throw new ConflictException('Group title already exists');
+      }
+    }
+    const group = await this.repo.preload({ id, ...data });
+    if (!group) throw new NotFoundException('Group not found');
+    return this.repo.save(group);
+  }
+
+  async groupDelete(id: string) {
     return this.repo.delete(id);
   }
 }

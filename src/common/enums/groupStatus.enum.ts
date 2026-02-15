@@ -1,6 +1,6 @@
 export enum GroupStatus {
   PENDING = 'pending',
   ACTIVE = 'active',
-  INACTIVE = 'inactive',
-  ARCHIVED = 'archived',
+  FINISHED = 'finished',
+  CANCELED = 'canceled',
 }

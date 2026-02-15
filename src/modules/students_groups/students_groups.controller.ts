@@ -1,34 +1,28 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Patch } from '@nestjs/common';
 import { StudentsGroupsService } from './students_groups.service';
-import { CreateStudentsGroupDto } from './dto/create-students_group.dto';
-import { UpdateStudentsGroupDto } from './dto/update-students_group.dto';
+import { CreateStudentGroupDto } from './dto/create-students_group.dto';
 
 @Controller('students-groups')
 export class StudentsGroupsController {
-  constructor(private readonly studentsGroupsService: StudentsGroupsService) {}
+  constructor(private readonly service: StudentsGroupsService) {}
 
   @Post()
-  create(@Body() createStudentsGroupDto: CreateStudentsGroupDto) {
-    return this.studentsGroupsService.create(createStudentsGroupDto);
+  create(@Body() dto: CreateStudentGroupDto) {
+    return this.service.create(dto);
   }
 
   @Get()
   findAll() {
-    return this.studentsGroupsService.findAll();
+    return this.service.findAll();
   }
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.studentsGroupsService.findOne(+id);
+    return this.service.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateStudentsGroupDto: UpdateStudentsGroupDto) {
-    return this.studentsGroupsService.update(+id, updateStudentsGroupDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.studentsGroupsService.remove(+id);
+  @Patch(':id/deactivate')
+  deactivate(@Param('id') id: string) {
+    return this.service.deactivate(id);
   }
 }

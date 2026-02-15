@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Delete, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, Delete, Param, Patch } from '@nestjs/common';
 import { GroupsService } from './groups.service';
 import { CreateGroupDto } from './dto/create-group.dto';
 import { ApiAcceptedResponse } from '@nestjs/swagger';
+import { UpdateGroupDto } from './dto/update-group.dto';
 
 @Controller('groups')
 export class GroupsController {
@@ -21,6 +22,11 @@ export class GroupsController {
   @ApiAcceptedResponse({ type: CreateGroupDto })
   groupCreate(@Body() body: CreateGroupDto) {
     return this.groupsService.groupCreate(body);
+  }
+
+  @Patch(':id')
+  groupUpdate(@Param('id') id: string, @Body() body: UpdateGroupDto) {
+    return this.groupsService.groupUpdate(id, body);
   }
 
   @Delete(':id')

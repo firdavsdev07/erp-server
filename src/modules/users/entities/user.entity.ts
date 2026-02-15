@@ -2,7 +2,13 @@ import { Exclude } from 'class-transformer';
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
 import { Group } from 'src/modules/groups/entities/group.entity';
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { StudentsGroup } from 'src/modules/students_groups/entities/students_group.entity';
+import {
+  Column,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity('users')
 export class User {
@@ -21,11 +27,14 @@ export class User {
   @Column({ length: 32, nullable: true })
   middleName?: string;
 
+  @Column({ length: 128, nullable: true })
+  profileImage?: string;
+
   @Column({ unique: true })
   login: string;
 
   @Exclude()
-  @Column()
+  @Column({ length: 128 })
   password: string;
 
   @Column({ type: 'date' })
@@ -34,6 +43,9 @@ export class User {
   @Column({ type: 'enum', enum: Gender })
   gender: Gender;
 
-  @OneToMany(() => Group, (group) => group.user, { lazy: true })
-  group: Group[];
+  @OneToMany(() => Group, (group) => group.teacher)
+  groups: Group[];
+
+  @OneToMany(() => StudentsGroup, (sg) => sg.student)
+  studentGroups: StudentsGroup[];
 }

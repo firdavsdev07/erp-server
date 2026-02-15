@@ -2,7 +2,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import {
   IsEnum,
   IsString,
-  IsEmail,
   IsDateString,
   IsOptional,
   MaxLength,
@@ -32,8 +31,14 @@ export class CreateUserDto {
   @MaxLength(32)
   middleName?: string;
 
+  @ApiProperty({ required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  profileImage?: string;
+
   @ApiProperty()
-  @IsEmail()
+  @IsString()
   login: string;
 
   @ApiProperty()
