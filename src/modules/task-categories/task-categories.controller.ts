@@ -2,9 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { TaskCategoriesService } from './task-categories.service';
 import { CreateTaskCategoryDto } from './dto/create-task-category.dto';
 import { UpdateTaskCategoryDto } from './dto/update-task-category.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('task-categories')
+@ApiBearerAuth()
 @Controller('task-categories')
 export class TaskCategoriesController {
     constructor(private readonly service: TaskCategoriesService) { }

@@ -2,9 +2,10 @@ import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/commo
 import { TaskTemplatesService } from './task-templates.service';
 import { CreateTaskTemplateDto } from './dto/create-task-template.dto';
 import { UpdateTaskTemplateDto } from './dto/update-task-template.dto';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('task-templates')
+@ApiBearerAuth()
 @Controller('task-templates')
 export class TaskTemplatesController {
   constructor(private readonly service: TaskTemplatesService) { }

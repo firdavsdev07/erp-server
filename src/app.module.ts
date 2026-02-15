@@ -12,11 +12,15 @@ import { FilesModule } from './modules/files/files.module';
 import { SubmissionsModule } from './modules/submissions/submissions.module';
 import { LessonsModule } from './modules/lessons/lessons.module';
 import { GroupsModule } from './modules/groups/groups.module';
+import { AuthModule } from './modules/auth/auth.module';
+import { APP_GUARD } from '@nestjs/core';
+import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/roles.guard';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, envFilePath: '.env' }),
-    TypeOrmModule.forRoot(typeormConfig),
+    TypeOrmModule.forRootAsync(typeormConfig),
     UsersModule,
     TasksModule,
     LessonsModule,
@@ -26,7 +30,18 @@ import { GroupsModule } from './modules/groups/groups.module';
     StudentsGroupsModule,
     TaskCategoriesModule,
     TaskTemplatesModule,
+    AuthModule,
   ],
   controllers: [AppController],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
-export class AppModule {}
+export class AppModule { }

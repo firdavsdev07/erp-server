@@ -1,8 +1,8 @@
 import { Exclude } from 'class-transformer';
 import { Gender } from 'src/common/enums/gender.enum';
 import { Roles } from 'src/common/enums/roles.enum';
-import { Group } from 'src/modules/groups/entities/group.entity';
-import { StudentsGroup } from 'src/modules/students_groups/entities/students_group.entity';
+import type { Group } from 'src/modules/groups/entities/group.entity';
+import type { StudentsGroup } from 'src/modules/students_groups/entities/students_group.entity';
 import {
   Column,
   Entity,
@@ -43,9 +43,9 @@ export class User {
   @Column({ type: 'enum', enum: Gender })
   gender: Gender;
 
-  @OneToMany(() => Group, (group) => group.teacher)
+  @OneToMany('Group', 'teacher')
   groups: Group[];
 
-  @OneToMany(() => StudentsGroup, (sg) => sg.student)
+  @OneToMany('StudentsGroup', 'student')
   studentGroups: StudentsGroup[];
 }

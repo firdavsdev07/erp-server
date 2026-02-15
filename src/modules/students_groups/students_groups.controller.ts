@@ -1,10 +1,13 @@
 import { Controller, Post, Body, Get, Param, Patch } from '@nestjs/common';
 import { StudentsGroupsService } from './students_groups.service';
 import { CreateStudentGroupDto } from './dto/create-students_group.dto';
+import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
+@ApiTags('students-groups')
+@ApiBearerAuth()
 @Controller('students-groups')
 export class StudentsGroupsController {
-  constructor(private readonly service: StudentsGroupsService) {}
+  constructor(private readonly service: StudentsGroupsService) { }
 
   @Post()
   create(@Body() dto: CreateStudentGroupDto) {

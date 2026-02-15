@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsInt, IsEnum } from 'class-validator';
+import { IsString, IsOptional, IsInt, IsEnum, Min, Max } from 'class-validator';
 import { SubmissionStatus } from 'src/common/enums/submissionStatus.enum';
 
 export class UpdateSubmissionDto {
@@ -11,6 +11,8 @@ export class UpdateSubmissionDto {
     @ApiPropertyOptional({ example: 90 })
     @IsOptional()
     @IsInt()
+    @Min(0)
+    @Max(100)
     mark?: number;
 
     @ApiPropertyOptional({ example: 'Good work!' })

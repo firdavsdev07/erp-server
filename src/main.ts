@@ -5,8 +5,17 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Reflector } from '@nestjs/core';
 
+import { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
+import { TransformInterceptor } from './common/interceptors/transform.interceptor';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/uploads/',
+  });
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -16,14 +25,26 @@ async function bootstrap() {
     }),
   );
 
-  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
+  app.useGlobalInterceptors(
+    new TransformInterceptor(),
+    new ClassSerializerInterceptor(app.get(Reflector)),
+  );
+  app.useGlobalFilters(new HttpExceptionFilter());
 
   const config = new DocumentBuilder()
-    .setTitle('ERP System API')
-    .setDescription(
-      'API documentation for ERP management system - Users, Groups, Tasks, Lessons, and Submissions',
-    )
-    .setVersion('1.0.0')
+    .setTitle('ERP API')
+    .setDescription('The ERP system API documentation')
+    .setVersion('1.0')
+    .addTag('auth')
+    .addTag('users')
+    .addTag('groups')
+    .addTag('students-groups')
+    .addTag('lessons')
+    .addTag('tasks')
+    .addTag('task-categories')
+    .addTag('task-templates')
+    .addTag('submissions')
+    .addTag('files')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
@@ -32,9 +53,8 @@ async function bootstrap() {
   const ds = app.get(DataSource);
   console.log('DB initialized:', ds.isInitialized);
 
-  const port = process.env.PORT ?? 3000;
-  await app.listen(port);
-  console.info(`Server running: http://localhost:${port}`);
-  console.info(`Swagger docs: http://localhost:${port}/docs`);
+  await app.listen(process.env.PORT ?? 5000);
+  console.info(`Server running: http://localhost:${process.env.PORT ?? 5000}`);
+  console.info(`Swagger docs: http://localhost:${process.env.PORT ?? 5000}/docs`);
 }
 bootstrap();
